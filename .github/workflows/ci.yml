@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-test-sanitize-and-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install C++ build toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq g++ cmake make
+
+      - name: Build and run CTest under ASan + UBSan
+        run: make sanitize
+
+      - name: Build Release binary
+        run: make build
+
+      - name: Run CLI packet-routing smoke demo
+        run: |
+          make demo
+          cat reports/packet_report.md
+
+      - name: Run 50k-prefix / 1M-lookup LPM micro-benchmark
+        run: make bench
